@@ -1,0 +1,252 @@
+Query MySql
+
+1) Seleziona nome, cognome, stipendio del super capo (capo che supervisiona un altro capo) del 
+car designer che ha come nome d'arte “StrangerSkin”.
+
+select Nome, Cognome, Stipendio 
+from capo x, capo y, dipendente, car_designer cd 
+where cd.Nome_Arte = 'StrangerSkin'  
+and y.Matricola = cd.Matricola 
+and x.Matricola = y.Matricola_Capo 
+and dipendente.Matricola = x.Matricola_Capo;
+
+2) Seleziona la città dove ha sede lo show room che ha realizzato più vendite.
+
+select Sede, Vendite 
+from show_room, 
+(select max(Vendite) as maxv from show_room) MAXV 
+where show_room.Vendite = maxv;
+
+3) Selezionare il nome delle automobili disegnate dai car designer  "pininfarina", "psycho", "Light".
+
+select x.Nome 
+from disegnato x, disegnato y, disegnato z, 
+(select Matricola mat1 from car_designer where Nome_Arte = "pininfarina")T1, 
+(select Matricola mat2 from car_designer where Nome_Arte = "psycho")T2, 
+(select Matricola mat3 from car_designer where Nome_Arte = "light")T3 
+where x.Matricola = mat1 
+and y.Matricola = mat2 
+and z.Matricola = mat3 
+and x.Nome = y.Nome 
+and y.Nome = z.Nome;
+
+4) Seleziona capo, matricola, ore di esperienza e numero di collaudi effettuati del dipendente che ha 
+eseguito il test drive sull'automobile da competizione con areografia "psychonauts" e numero 148.
+
+select capo.Matricola_Capo as Capo, collaudatore.Matricola, collaudatore.Ore_di_esperienza, collaudatore.Collaudi 
+from dipendente, capo, collaudatore, test_drive, automobile, competizione 
+where competizione.Numero = 148 
+and competizione.Areografia = 'Psychonauts' 
+and competizione.Numero_Telaio = automobile.Numero_Telaio 
+and test_drive.Numero_Telaio = automobile.Numero_Telaio 
+and collaudatore.Matricola = test_drive.Collaudatore 
+and dipendente.Matricola = collaudatore.Matricola 
+and capo.Matricola = dipendente.Matricola;
+
+5) Seleziona il guadagno ottenuto dalla vendita di una lamborghini Sìan FKP 37 (il guadagno è 
+costituito dalla differenza tra il prezzo dell'automobile e la somma dei componenti necessari 
+per realizzarla).
+
+select (modello.Prezzo - T.costo_componenti) as Guadagno 
+from modello, 
+(select sum(componente.Prezzo) as costo_componenti 
+from modello, composto, componente 
+where modello.Nome = "Sìan FKP 37" 
+and composto.Nome = modello.Nome 
+and composto.ID_Componente = componente.ID_Componente)T 
+where modello.Nome = "Sìan FKP 37";
+
+6) Selezione i modelli di automobili che hanno ricevuto più esiti negativi e il numero di questi ultimi.
+
+select T3.Modello,T3.Numero_Negativi2 as Esiti_Negativi from 
+(select max(T1.Numero_Negativi) MaxN 
+from (select count(test_drive.Numero_Telaio) Numero_Negativi 
+from test_drive, automobile 
+where test_drive.Esito = "negativo" 
+and test_drive.Numero_Telaio = automobile.Numero_Telaio 
+group by automobile.Modello)T1)T2,
+(select automobile.Modello,count(test_drive.Numero_Telaio) Numero_Negativi2 
+from test_drive, automobile 
+where test_drive.Esito = "negativo" 
+and test_drive.Numero_Telaio = automobile.Numero_Telaio 
+group by automobile.Modello)T3 
+where T3.Numero_Negativi2 = MaxN;
+
+7) Seleziona il costo di produzione di tutte le automobili prodotte dalla casa e ordinalo per costo di 
+produzione ascendente.
+
+select composto.Nome, sum(componente.prezzo) Costo_Produzione 
+from componente, composto 
+where componente.ID_Componente = composto.ID_Componente 
+group by composto.Nome 
+order by Costo_Produzione;
+
+8) Seleziona la percentuale di utilizzo di pelle e alcantara come materiale dei sedili sulle automobili in vendita.
+
+select (100 - Percentuale_Pelle) as Percentuale_Alcantara, T3.Percentuale_Pelle
+from (select CAST((T1.sedili_pelle * 100)/T2.Totale AS SIGNED) 
+as Percentuale_Pelle from (select count(Materiale_Sedili) as sedili_pelle 
+from omologata where Materiale_Sedili = 'pelle')T1, 
+(select count(Materiale_Sedili) as Totale from omologata) T2) T3;
+
+9) Seleziona il numero di telaio delle automobili che hanno ricevuto esito negativo nei test drive e tutte 
+le informazioni relative ai collaudatori che li hanno effettuati, ordina i risultati ottenuti in modo decrescente in base allo stipendio.
+
+select test_drive.Numero_Telaio, dipendente.*  
+from test_drive, dipendente 
+where test_drive.Esito = "negativo" 
+and  test_drive.Collaudatore = dipendente.Matricola 
+order by dipendente.Stipendio DESC;
+
+10) Seleziona il numero di telaio dei modelli prodotti il cui nome inizia con ‘Aventador’.
+select automobile.Numero_Telaio 
+from modello, automobile 
+where modello.Nome like 'Aventador%' 
+and modello.nome = automobile.modello;
+
+11) Seleziona il numero di automobili in vendita per ogni paese prodotte dopo il  '2020-09-01'.
+
+select Paese, count(Paese) as Automobili_In_Vendita 
+from show_room, omologata, automobile 
+where automobile.Data_Produzione > '2020-09-01' 
+and automobile.Numero_Telaio = omologata.Numero_Telaio 
+and omologata.Show_room = show_room.Sede 
+group by Paese;
+
+12) Seleziona i super capi (capi che sovraintendono altri capi) degli ingegneri che hanno progettato 
+il componente situato nella locazione LC26 del deposito, mostra anche la gerarchia che li 
+divide mostrando la matricola di super capo, capo e ingegnere.
+
+select x.Matricola_Capo as Super_Capo, y.Matricola_Capo as Capo, 
+y.Matricola as Ingegnere 
+from capo x, capo y, ingegnere, progettato, componente 
+where componente.Locazione = "LC26" 
+and progettato.ID_Componente = componente.ID_Componente 
+and progettato.Matricola = ingegnere.Matricola 
+and y.Matricola = ingegnere.Matricola 
+and x.Matricola = y.Matricola_Capo;
+
+13) Seleziona i paesi dove sono esposte più automobili.
+
+select T3.Paese from 
+(select max(T1.In_Vendita) MaxV 
+from (select count(Numero_Telaio) In_Vendita 
+from show_room, omologata 
+where show_room.Sede = omologata.show_room 
+group by Paese)T1)T2,
+(select show_room.Paese, count(Numero_Telaio) In_Vendita2 
+from omologata, show_room 
+where show_room.Sede = omologata.show_room 
+group by Paese)T3  
+where T3.In_Vendita2 = MaxV;
+
+14) Seleziona tutte le informazioni riguardanti i componenti utilizzati per la produzione del modello 
+"AventadorSVJ"  e ordinale in base al prezzo del componente.
+
+select componente.* 
+from deposito, componente, composto, modello 
+where modello.Nome = 'AventadorSVJ' 
+and composto.Nome = modello.Nome 
+and composto.ID_Componente = componente.ID_Componente 
+and deposito.Locazione = componente.Locazione 
+order by componente.Prezzo;
+
+15) Seleziona cognome, nome  dei piloti che hanno utilizzato automobili nei campionati del 2020 in cui la casa automobilistica è stata sconfitta e composte da componenti progettati dall'ingegnere con più 
+specializzazioni. Seleziona inoltre il modello di suddette automobili. 
+
+select distinct pilota.cognome, pilota.nome, modello.nome modello
+from pilota,competizione,utilizzata,campionato,automobile,modello,composto,componente,progettato,ingegnere,
+(select max(brevetti) as MAXB from ingegnere)T1 
+where campionato.Edizione = 2020 
+and campionato.Risultato = "sconfitta" 
+and ingegnere.Brevetti = MAXB 
+and progettato.Matricola = ingegnere.Matricola 
+and progettato.ID_Componente = componente.ID_Componente 
+and composto.ID_Componente = componente.ID_Componente 
+and composto.Nome = modello.Nome 
+and modello.Nome = automobile.Modello 
+and automobile.Numero_Telaio = competizione.Numero_Telaio 
+and utilizzata.Numero_Telaio = competizione.Numero_Telaio 
+and utilizzata.Edizione = campionato.Edizione 
+and utilizzata.Nome = campionato.Nome 
+and competizione.Pilota = pilota.Cognome;
+
+16) Seleziona il numero di partecipazioni dei piloti nei campionati vinti suddividendole per partecipazione.
+
+select Nazione, count(pilota.cognome) as Partecipazioni 
+from pilota, campionato, utilizzata, competizione 
+where campionato.Risultato = "vittoria"  
+and campionato.Edizione = utilizzata.Edizione 
+and campionato.Nome = utilizzata.Nome 
+and utilizzata.Numero_Telaio = competizione.Numero_Telaio 
+and competizione.Pilota = pilota.Cognome 
+group by Nazione 
+order by Partecipazioni;
+
+17) Seleziona le informazioni relative ai componenti la cui quantità nel deposito è uguale a zero.
+
+select componente.* 
+from componente, deposito 
+where deposito.Quantita = 0 
+and  deposito.Locazione = componente.Locazione;
+
+18) Seleziona il nome dei modelli che possono essere prodotti con i componenti disponibili nel deposito.
+
+select modello.Nome 
+from modello, composto, componente, deposito 
+where composto.nome = modello.nome 
+and composto.ID_Componente = componente.ID_Componente 
+and componente.Locazione = deposito.Locazione 
+and deposito.Quantita >= 1 
+group by composto.Nome 
+having count(composto.Nome) = 6;
+
+19) Seleziona tutte le informazioni relative ai car designer che hanno lavorato su automobili esposte 
+a Monaco.
+
+select distinct dipendente.*,car_designer.Tipologia,car_designer.Nome_Arte 
+from show_room, omologata, automobile, modello, disegnato, 
+car_designer, dipendente 
+where show_room.Sede = "Monaco" 
+and omologata.Show_room = show_room.Sede 
+and omologata.Numero_Telaio = automobile.Numero_Telaio 
+and modello.Nome = automobile.Modello 
+and disegnato.Nome = modello.Nome 
+and disegnato.Matricola = car_designer.Matricola 
+and dipendente.Matricola = car_designer.Matricola 
+order by dipendente.Stipendio;
+
+20) Seleziona modello, colore, materiale dei sedili e città delle automobili vendute in Italia e 
+ordinale per velocità massima decrescente.
+
+select modello.Nome, omologata.* 
+from modello, automobile, omologata, show_room 
+where modello.Nome = automobile.Modello 
+and automobile.Numero_Telaio = omologata.Numero_Telaio 
+and omologata.Show_room = show_room.Sede 
+and show_room.Paese = "Italia" 
+order by modello.VMAX DESC;
+
+21) Seleziona i paesi dove sono situati gli show room che vendono automobili prodotte dopo marzo 2020, inoltre visualizza le specifiche tecniche, il colore e il materiale dei sedili di suddette automobili e 
+ordinale per prezzo decrescente.
+
+select show_room.Paese, modello.*, omologata.colore, omologata.Materiale_Sedili 
+from show_room, omologata, automobile, modello 
+where automobile.Data_Produzione > '2020-03-01' 
+and automobile.modello = modello.Nome 
+and automobile.Numero_Telaio = omologata.Numero_Telaio 
+and omologata.show_room = show_room.Sede 
+order by prezzo DESC;
+
+22) Seleziona specifiche del modello, numero di telaio e data di produzione delle automobili utilizzate dal 
+pilota che ha ottenuto più podi.
+
+select modello.*, automobile.Numero_Telaio, automobile.Data_Produzione 
+from modello, automobile, competizione, pilota,
+(select max(Podi) as MaxPodi from pilota)T1 
+where pilota.Podi = MaxPodi 
+and competizione.Pilota = pilota.Cognome 
+and automobile.Numero_Telaio = competizione.Numero_Telaio 
+and modello.Nome = automobile.Modello;
+
+

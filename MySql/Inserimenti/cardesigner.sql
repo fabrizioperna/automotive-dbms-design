@@ -1,0 +1,12 @@
+insert into car_designer values('MAT12','Esterni','Pininfarina'),
+                              ('MAT2','Esterni','FullMind'),
+                              ('MAT5','Interni','Psycho'),
+                              ('MAT4','Esterni','Light'),
+                              ('MAT17','Interni','Pigreco'),
+                              ('MAT18','Interni','Efesto'),
+                              ('MAT19','Esterni','Ares'),
+                              ('MAT20','Esterni','Soul'),
+                              ('MAT21','Interni','StrangerSkin'),
+                              ('MAT22','Interni','Lovegood'),
+                              ('MAT25','Esterni','Makaveli'),
+                              ('MAT26','Esterni','Afeni');

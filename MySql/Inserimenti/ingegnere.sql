@@ -1,0 +1,11 @@
+insert into ingegnere values('MAT3','Meccanica',13),
+                            ('MAT9','Meccanica',11),
+                            ('MAT24','Elettronica',15),
+                            ('MAT32','Informatica',14),
+                            ('MAT6','Meccanica',8),
+                            ('MAT7','Meccanica',7),
+                            ('MAT8','Elettronica',4),
+                            ('MAT10','Elettronica',4),
+                            ('MAT11','Meccanica',9),
+                            ('MAT14','Informatica',3),
+                            ('MAT15','Informatica',6);

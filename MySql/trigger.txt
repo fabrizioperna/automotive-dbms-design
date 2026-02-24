@@ -1,0 +1,87 @@
+delimiter //
+create trigger controlla_stipendio
+before update on dipendente for each row
+begin
+if(new.Stipendio >= (select dipendente.Stipendio from dipendente,capo 
+where capo.Matricola = new.Matricola 
+and dipendente.Matricola = capo.Matricola_Capo))
+then set new.Stipendio = old.Stipendio;
+end if;
+end; //
+
+create trigger verifica_competizione
+before insert on competizione for each row
+begin
+if((select automobile.Modello from automobile where 
+automobile.Numero_Telaio = new.Numero_Telaio) 
+not in ('SC20','Essenza SCV12','Huracàn EVO GT2',
+'Huracàn SUPER TROFEO EVO2','SC18 ALSTON'))
+then signal sqlstate '22003'
+set message_text = "Le automobili omologate non possono gareggiare.";
+end if;
+end;
+//
+
+create trigger controlla_esito_competizione
+before insert on competizione for each row 
+follows verifica_competizione
+begin
+if((select test_drive.esito from test_drive,automobile where automobile.Numero_Telaio = new.Numero_Telaio 
+and test_drive.Numero_Telaio = automobile.Numero_Telaio) = 'negativo')
+then signal sqlstate '22003'
+set message_text = 'Non possono gareggiare automobili che non hanno 
+superato il test drive';
+end if;
+end;
+//
+
+create trigger verifica_omologata
+before insert on omologata for each row 
+begin
+if((select automobile.Modello from automobile 
+where automobile.Numero_Telaio = new.Numero_Telaio) in 
+('SC20','Essenza SCV12','Huracàn EVO GT2','Huracàn SUPER TROFEO EVO2','SC18 ALSTON'))
+then signal sqlstate '22003'
+set message_text = "Le automobili da competizione non possono 
+essere vendute.";
+end if;
+end;
+//
+
+create trigger controlla_esito_omologata
+before insert on omologata for each row follows verifica_omologata
+begin
+if((select test_drive.esito from test_drive,automobile where automobile.Numero_Telaio = new.Numero_Telaio and test_drive.Numero_Telaio = 
+automobile.Numero_Telaio) = 'negativo')
+then signal sqlstate '22003'
+set message_text = 'Non possono essere vendute automobili che non 
+hanno superato il test drive';
+end if;
+end;
+//
+
+create trigger aggiorna_collaudi
+after insert on test_drive for each row
+begin
+update collaudatore 
+set Collaudi = Collaudi + 1 
+where collaudatore.Matricola = new.Collaudatore;
+end;
+//
+
+create trigger aggiorna_ore_di_esperienza
+after insert on test_drive for each row follows aggiorna_collaudi
+begin
+if((select modello.Tipologia from automobile, modello 
+where automobile.Numero_Telaio = new.Numero_Telaio 
+and modello.Nome = automobile.Modello) = 'Hypercar')
+then update collaudatore 
+set Ore_di_esperienza = Ore_di_esperienza + 5;
+else 
+update collaudatore
+set Ore_di_esperienza = Ore_di_esperienza + 3;
+end if;
+end;
+//
+
+delimiter ;

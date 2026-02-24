@@ -1,0 +1,12 @@
+delimiter //
+create procedure produci_componente (id_componente varchar(10), x int)
+begin
+update deposito
+set deposito.quantita = quantita + x 
+where deposito.Locazione = (select componente.Locazione 
+from componente 
+where componente.ID_Componente = id_componente);
+end;
+//
+
+delimiter ;

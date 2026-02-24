@@ -1,0 +1,43 @@
+Query MongoDB
+
+1) Seleziona il numero di telaio delle automobili prodotte nel mese di marzo 2021 e 
+ordinale per data di produzione decrescente.
+
+db.automobile.find({Data_Produzione: 
+{$gt: "2021-03-01", $lt: "2021-0331"}},
+{Numero_Telaio: 1}).sort({Data_Produzione: -1})
+
+2) Seleziona le informazioni relative alle automobili il cui nome inizia per Aventador.
+
+db.automobile.find({"Modello": /Aventador/})
+
+3) Seleziona le sedi che hanno effettuato almeno 500 vendite.
+
+db.show_room.find({Vendite: {$gte: 500}} ,{Sede: 1}) }
+
+4) Seleziona il numero di volte in cui è stato utilizzato ogni colore sulle automobili.
+
+db.omologata.aggregate([ 
+{"$group": {_id:"$Colore",count:{$sum:1}}
+}])
+
+5) Seleziona le informazioni relative alle automobili che utilizzano come materiale dei sedili il “materiale-15”.
+
+db.omologata.aggregate([{ $lookup: 
+{from: "automobile", 
+localField: "Numero_Telaio", 
+foreignField: "Numero_Telaio", 
+as: "Informazioni"}}, 
+{$match : { Materiale_Sedili : "materiale-15"}},]).pretty()
+
+6) Seleziona le informazioni delle sedi dove sono vendute le automobili di colore 
+celeste.
+
+db.omologata.aggregate([{ $lookup: 
+{from: "show_room", 
+localField: "Show_room", 
+foreignField: "Sede", 
+as: "Informazioni"}}, 
+{$match : {Colore : "celeste"}},]).pretty()
+
+

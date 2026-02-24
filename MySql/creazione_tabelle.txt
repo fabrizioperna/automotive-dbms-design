@@ -1,0 +1,174 @@
+create table dipendente 
+(Matricola varchar(10) primary key not null, 
+Nome varchar(15) not null, 
+Cognome varchar(15) not null, 
+Stipendio int not null);
+
+create table capo
+(Matricola_Capo varchar(10), 
+Matricola varchar(10), 
+primary key(Matricola_Capo,Matricola), 
+foreign key(Matricola_Capo) references dipendente(Matricola), 
+foreign key(Matricola) references dipendente(Matricola));
+
+create table car_designer
+(Matricola varchar(10), 
+Tipologia ENUM('Interni','Esterni') not null, 
+Nome_Arte varchar(20) not null, 
+primary key(Matricola), 
+foreign key(Matricola) references dipendente(Matricola) 
+on update cascade on delete no action);
+
+create table ingegnere
+(Matricola varchar(10), 
+Specializzazione ENUM('Meccanica','Elettronica','Informatica') not null, 
+Brevetti int not null, 
+primary key(Matricola), 
+foreign key(Matricola) references dipendente(Matricola) 
+on update cascade on delete no action);
+
+create table collaudatore
+(Matricola varchar(10), 
+Collaudi int not null, 
+Ore_di_esperienza int not null, 
+primary key(Matricola), 
+foreign key(Matricola) references dipendente(Matricola) 
+on update cascade on delete no action);
+
+create table modello 
+(Nome varchar(50) primary key not null, 
+Tipologia varchar(15) not null, 
+Cavalli int not null, 
+Potenza int not null, 
+Cilindrata int not null, 
+VMax int not null, 
+Accelerazione float not null, 
+Prezzo int not null);
+
+create table deposito
+(Locazione varchar(6) not null, 
+Quantita int not null, 
+primary key(Locazione));
+
+create table componente
+(ID_Componente varchar(6) primary key not null, 
+Descrizione varchar(25) not null, 
+Locazione varchar(6) not null, 
+Prezzo int not null, 
+foreign key(Locazione) references deposito(Locazione) 
+on update cascade on delete no action);
+
+create table disegnato
+(Matricola varchar(10), 
+Nome varchar(50), 
+primary key(Matricola,Nome), 
+foreign key(Matricola) references cardesigner(Matricola) 
+on update cascade on delete no action, 
+foreign key(Nome) references modello(Nome) 
+on update cascade on delete no action);
+
+create table composto
+(Nome varchar(50),
+ID_Componente varchar(6), 
+primary key(ID_Componente,Nome), 
+foreign key(ID_Componente) references componente(ID_Componente) 
+on update cascade on delete no action, 
+foreign key(Nome) references modello(Nome) 
+on update cascade on delete no action);
+
+create table progettato(ID_Componente varchar(6), 
+Matricola varchar(10), 
+primary key(ID_Componente,Matricola), 
+foreign key(ID_Componente) references componente(ID_Componente) 
+on update cascade on delete no action,
+foreign key(Matricola) references ingegnere(Matricola) 
+on update cascade on delete no action);
+
+create table automobile
+(Numero_Telaio varchar(10), 
+Modello varchar(50), 
+Data_Produzione date, 
+primary key(Numero_Telaio), 
+foreign key(Modello) references modello(Nome) 
+on update cascade on delete no action);
+
+create table test_drive
+(Codice_Verbale varchar(10) not null, 
+Numero_Telaio varchar(10), 
+Collaudatore varchar(10), 
+Esito ENUM('positivo','negativo') not null, 
+primary key(Codice_Verbale), 
+foreign key (Numero_Telaio) references automobile(Numero_Telaio) 
+on update cascade on delete no action, 
+foreign key(Collaudatore) references collaudatore(Matricola) 
+on update cascade on delete no action);
+
+create table show_room 
+(Sede varchar(25) primary key not null,
+Paese varchar(20) not null , 
+Vendite  int not null);
+
+create table omologata
+(Numero_Telaio varchar(10), 
+Show_room varchar(25), 
+Materiale_Sedili ENUM('Alcantara','Pelle') not null, 
+Colore ENUM('Giallo','Verde','Nero','Rosso','Viola','Blu','Arancione'), 
+primary key(Numero_Telaio), 
+foreign key(Numero_Telaio) references automobile(Numero_Telaio) 
+on update cascade on delete no action, 
+foreign key(Show_room) references show_room(Sede) 
+on update cascade on delete no action);
+
+create table pilota 
+(Cognome varchar(15) primary key not null , 
+Nome varchar(15) not null, 
+Nazione  varchar(15) not null, 
+Podi int not null);
+
+create table competizione
+(Numero_Telaio varchar(10), 
+Numero int not null, 
+Areografia ENUM('Psychonauts','Infinite','Daytona','Fenix'), 
+Pilota varchar(15), 
+primary key(Numero_Telaio), 
+foreign key(Numero_Telaio) references automobile(Numero_Telaio) 
+on update cascade on delete no action, 
+foreign key(Pilota) references pilota(Cognome) 
+on update cascade on delete no action);
+
+create table campionato
+(Nome varchar(40) not null, 
+Edizione int not null, 
+Risultato ENUM('Vittoria','Sconfitta') not null, 
+primary key(Nome,Edizione));
+
+create table utilizzata
+(Nome varchar(40), 
+Edizione int, 
+Numero_Telaio varchar(10), 
+primary key(Nome,Edizione,Numero_Telaio), 
+foreign key(Nome,Edizione) references campionato(Nome,Edizione) 
+on update cascade on delete no action, 
+foreign key(Numero_Telaio) references competizione(Numero_Telaio) 
+on update cascade on delete no action);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
